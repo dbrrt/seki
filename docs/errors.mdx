@@ -1,0 +1,72 @@
+---
+title: Errors
+description: Read issues, format them and write your own messages.
+icon: circle-alert
+---
+
+A failed parse gives a `SekiError`. Its `issues` list says what is wrong and where.
+
+```ts
+const User = s.object({ name: s.string(), tags: s.array(s.string()) });
+
+const result = User.safeParse({ name: "Ada", tags: ["a", 1] });
+result.error?.issues; // => [{ code: "invalid_type", expected: "string", path: ["tags", 1], message: "Invalid input: expected string, received number" }]
+```
+
+## Format an error
+
+| Function | Returns |
+| --- | --- |
+| `s.prettifyError(error)` | Readable text, for logs and terminals |
+| `s.flattenError(error)` | Messages by top-level key, for flat forms |
+| `s.treeifyError(error)` | Messages nested like the input |
+
+```ts
+const Form = s.object({ email: s.email("Enter an email address") });
+
+const { error } = Form.safeParse({ email: "ada" });
+if (error) {
+  s.prettifyError(error); // => "✖ Enter an email address\n  → at email"
+  s.flattenError(error); // => { formErrors: [], fieldErrors: { email: ["Enter an email address"] } }
+}
+```
+
+## Custom messages
+
+Schemas and checks take a message as their last argument. It is a string, or a function that receives the issue.
+
+```ts
+const Name = s.string("Enter your name").min(2, "That is too short");
+
+const Age = s.int().min(18, (issue) =>
+  issue.code === "too_small" ? `You must be at least ${issue.minimum}` : "Invalid age",
+);
+
+Age.safeParse(12).error?.issues[0]?.message; // => "You must be at least 18"
+```
+
+To replace the default messages for one call, for example to translate them, pass an `errorMap`. Return `undefined` to keep the default. Messages set on a schema still win.
+
+```ts
+const result = s.string().safeParse(1, {
+  errorMap: (issue) => (issue.code === "invalid_type" ? "Falscher Typ" : undefined),
+});
+
+result.error?.issues[0]?.message; // => "Falscher Typ"
+```
+
+## Issue codes
+
+| Code | Other fields | Meaning |
+| --- | --- | --- |
+| `invalid_type` | `expected` | The value has another type |
+| `invalid_value` | `values` | Not one of the literal or enum values |
+| `too_small` | `origin`, `minimum`, `inclusive` | Below a minimum value, length or size |
+| `too_big` | `origin`, `maximum`, `inclusive` | Above a maximum value, length or size |
+| `not_multiple_of` | `divisor` | Not a multiple of the number |
+| `invalid_format` | `format` | A string does not have the format |
+| `unrecognized_keys` | `keys` | A strict object has unknown keys |
+| `invalid_union` | `errors`, `discriminator` | No option of a union matches |
+| `invalid_intersection` | | The two outputs cannot be merged |
+| `invalid_key` | `issues` | A key of a record or map is invalid |
+| `custom` | `params` | A refinement failed |

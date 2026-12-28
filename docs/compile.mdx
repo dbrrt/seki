@@ -1,0 +1,44 @@
+---
+title: Compile schemas
+sidebarTitle: Compile
+description: Generate specialized code for the schemas you use most.
+icon: zap
+---
+
+Compiled schemas behave the same and have the same types. They parse faster, most of all on objects and arrays. The [benchmarks](https://github.com/dbrrt/seki#performance) compare both with Zod.
+
+## Compile automatically
+
+Call `autoCompile` once, when your application starts.
+
+```ts
+import { autoCompile } from "seki/jit";
+
+autoCompile();
+```
+
+A schema is then compiled after about 100 parses, or sooner when it parses large arrays or records. This applies to schemas that you call `parse` or `safeParse` on, and their nested schemas are compiled with them. Frozen schemas are left alone.
+
+## Compile one schema
+
+```ts
+import * as s from "seki";
+import { compile } from "seki/jit";
+
+const User = s.object({ name: s.string() });
+const FastUser = compile(User);
+
+FastUser.parse({ name: "Ada" }); // => { name: "Ada" }
+```
+
+Compile a schema once and keep it. Do not call `compile` for each parse: it costs about as much as creating a Zod schema.
+
+<Note>
+  `compile` returns a general schema. Methods of one type, such as `extend` or `min`, are only on the original.
+</Note>
+
+## Limits
+
+- Seki generates code with `new Function`. Where that is blocked, for example by a strict Content Security Policy, schemas keep working without it.
+- Async parsing, maps, sets and records with a fixed set of keys run without generated code.
+- Lazy schemas are compiled on first use.

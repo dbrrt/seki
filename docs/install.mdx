@@ -1,0 +1,34 @@
+---
+title: Install
+description: Build Seki from source and add it to a project.
+icon: download
+---
+
+Seki is not published to npm yet, so you build it first. You need Node.js 22 or later.
+
+<Steps>
+  <Step title="Build Seki">
+    ```bash
+    git clone https://github.com/dbrrt/seki
+    cd seki
+    npm install
+    npm run build
+    ```
+  </Step>
+  <Step title="Add it to your project">
+    In the folder of your project, with the path to your copy of Seki:
+
+    ```bash
+    npm install ../seki
+    ```
+  </Step>
+  <Step title="Import it">
+    ```ts
+    import * as s from "seki";
+
+    s.string().parse("It works"); // => "It works"
+    ```
+  </Step>
+</Steps>
+
+Seki is an ES module. Turn on `strict` in your `tsconfig.json`, so that inferred types are exact.

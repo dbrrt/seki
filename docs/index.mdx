@@ -1,0 +1,47 @@
+---
+title: Seki
+sidebarTitle: Introduction
+description: Fast schema validation for TypeScript, with no dependencies.
+icon: house
+---
+
+Describe the data you expect once. Seki checks it at runtime and gives you its TypeScript type.
+
+```ts
+import * as s from "seki";
+
+const User = s.object({
+  id: s.int().positive(),
+  email: s.email(),
+  role: s.enum(["admin", "user"]).default("user"),
+  tags: s.array(s.string()).max(10),
+});
+
+type User = s.Infer<typeof User>;
+
+const result = User.safeParse({ id: 1, email: "ada@example.com", tags: [] });
+if (result.success) {
+  result.data.role; // => "user"
+}
+```
+
+The API is close to Zod's, with a few [differences](/zod).
+
+<Warning>
+  Seki is in early development and is not on npm yet. [Install it from source](/install).
+</Warning>
+
+<Columns cols={2}>
+  <Card title="Parse data" icon="play" href="/parsing">
+    Validate input and get typed output.
+  </Card>
+  <Card title="Schemas" icon="shapes" href="/primitives">
+    Strings, numbers, objects, unions and more.
+  </Card>
+  <Card title="Errors" icon="circle-alert" href="/errors">
+    Read issues and write your own messages.
+  </Card>
+  <Card title="Compile" icon="zap" href="/compile">
+    Generate specialized code for hot schemas.
+  </Card>
+</Columns>

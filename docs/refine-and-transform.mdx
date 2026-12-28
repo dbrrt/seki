@@ -1,0 +1,81 @@
+---
+title: Refine and transform
+description: Add your own rules, and change the output.
+icon: wand-sparkles
+---
+
+## Refine
+
+`refine` rejects the values for which your function returns a falsy value.
+
+```ts
+const Even = s.int().refine((n) => n % 2 === 0, "Must be even");
+
+Even.safeParse(3).error?.issues[0]?.message; // => "Must be even"
+```
+
+On an object, `path` attaches the issue to a key:
+
+```ts
+const SignUp = s
+  .object({ password: s.string().min(8), confirm: s.string() })
+  .refine((v) => v.password === v.confirm, {
+    message: "Passwords do not match",
+    path: ["confirm"],
+  });
+
+const result = SignUp.safeParse({ password: "long enough", confirm: "different" });
+result.error?.issues[0]?.path; // => ["confirm"]
+```
+
+A refinement only runs when the value has the right type. For an object, that means that every key is valid.
+
+## Report several issues
+
+`superRefine` can add any number of issues.
+
+```ts
+const Password = s.string().superRefine((value, ctx) => {
+  if (!/\d/.test(value)) ctx.addIssue("Add a digit");
+  if (!/[A-Z]/.test(value)) ctx.addIssue("Add a capital letter");
+});
+
+Password.safeParse("secret").error?.issues.length; // => 2
+```
+
+`addIssue` takes a message, or an object with `message`, `path` and `params`.
+
+## Transform
+
+`transform` changes a valid value, and the type with it. It does not run when validation fails.
+
+```ts
+const Length = s.string().transform((v) => v.length);
+
+Length.parse("hello"); // => 5
+```
+
+## Pipe
+
+`pipe` passes the output of one schema to another.
+
+```ts
+const Port = s
+  .string()
+  .transform((v) => Number(v))
+  .pipe(s.int().max(65535));
+
+Port.parse("8080"); // => 8080
+```
+
+## Preprocess
+
+`s.preprocess` changes the raw input before it is validated.
+
+```ts
+const List = s.preprocess((v) => (typeof v === "string" ? v.split(",") : v), s.array(s.string()));
+
+List.parse("a,b"); // => ["a", "b"]
+```
+
+Your functions may return a promise. Then use [async parsing](/parsing#async-parsing).

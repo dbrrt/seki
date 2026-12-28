@@ -1,0 +1,54 @@
+---
+title: Parse data
+description: Validate input and get typed output.
+icon: play
+---
+
+Every schema has four methods to validate a value:
+
+| Method | Valid input | Invalid input |
+| --- | --- | --- |
+| `parse` | Returns the output | Throws a `SekiError` |
+| `safeParse` | Returns `{ success: true, data }` | Returns `{ success: false, error }` |
+| `parseAsync` | Resolves to the output | Rejects with a `SekiError` |
+| `safeParseAsync` | Resolves to `{ success: true, data }` | Resolves to `{ success: false, error }` |
+
+```ts
+const Port = s.int().min(1).max(65535);
+
+Port.parse(8080); // => 8080
+
+const result = Port.safeParse(0);
+if (!result.success) {
+  s.prettifyError(result.error); // => "✖ Too small: expected number to be >=1"
+}
+```
+
+## Async parsing
+
+Use `parseAsync` or `safeParseAsync` when a [refinement or transform](/refine-and-transform) returns a promise. The synchronous methods throw an `AsyncParseError` when they meet one.
+
+```ts
+const isFree = async (name: string) => name !== "admin";
+
+const Username = s.string().refine(isFree, "Already taken");
+
+await Username.parseAsync("ada"); // => "ada"
+```
+
+## Types
+
+`s.Infer` is the type that parsing returns. `s.Input` is the type that a schema accepts. They differ when a schema has a default, a transform or coercion.
+
+```ts
+const Settings = s.object({
+  theme: s.string().default("light"),
+});
+
+type Settings = s.Infer<typeof Settings>; // { theme: string }
+type SettingsInput = s.Input<typeof Settings>; // { theme?: string | undefined }
+```
+
+## Standard Schema
+
+Every schema implements [Standard Schema](https://standardschema.dev), so you can pass it to any library that accepts one.

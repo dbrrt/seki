@@ -1,0 +1,69 @@
+---
+title: Strings
+description: Check, change and match the format of strings.
+icon: type
+---
+
+## Checks
+
+| Method | Accepts |
+| --- | --- |
+| `min(n)`, `max(n)` | At least, or at most, `n` characters |
+| `length(n)` | Exactly `n` characters |
+| `nonempty()` | At least one character |
+| `regex(pattern)` | Strings that match the pattern |
+| `startsWith(text)`, `endsWith(text)`, `includes(text)` | Strings with that text |
+
+## Changes
+
+`trim()`, `toLowerCase()`, `toUpperCase()` and `normalize()` change the output. Checks and changes run in the order you write them.
+
+```ts
+const Slug = s.string().trim().toLowerCase().min(3);
+
+Slug.parse("  Hello "); // => "hello"
+```
+
+## Formats
+
+Formats are top-level functions, not methods of `s.string()`. They return a string schema, so you can add more checks.
+
+```ts
+const WorkEmail = s.email().endsWith("@example.com");
+
+WorkEmail.parse("ada@example.com"); // => "ada@example.com"
+```
+
+| Schema | Accepts |
+| --- | --- |
+| `s.email()` | Email addresses |
+| `s.url()` | URLs that `new URL` accepts |
+| `s.uuid()`, `s.ulid()`, `s.nanoid()` | Identifiers |
+| `s.ipv4()`, `s.ipv6()` | IP addresses |
+| `s.cidrv4()`, `s.cidrv6()` | IP ranges, such as `10.0.0.0/8` |
+| `s.base64()`, `s.base64url()`, `s.hex()` | Encoded data |
+| `s.e164()` | Phone numbers, such as `+41445850000` |
+| `s.jwt()` | JSON Web Tokens |
+
+<Warning>
+  `s.jwt()` checks the form of a token, not its signature. `s.url()` accepts every scheme, `javascript:` included.
+</Warning>
+
+## Dates and times
+
+| Schema | Accepts |
+| --- | --- |
+| `s.isoDate()` | `2026-01-31`. The day must exist |
+| `s.isoTime()` | `09:30`, `09:30:15` or `09:30:15.250` |
+| `s.isoDateTime()` | `2026-01-31T09:30:00Z` |
+| `s.isoDuration()` | `P1DT12H` or `P2W` |
+
+`s.isoDateTime()` accepts UTC only, written as `Z`. Options allow more:
+
+```ts
+const WithOffset = s.isoDateTime({ offset: true });
+const WithoutZone = s.isoDateTime({ local: true });
+
+WithOffset.parse("2026-01-31T09:30:00+02:00"); // => "2026-01-31T09:30:00+02:00"
+WithoutZone.parse("2026-01-31T09:30:00"); // => "2026-01-31T09:30:00"
+```

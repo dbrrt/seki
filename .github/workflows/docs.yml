@@ -2,7 +2,9 @@ name: Docs
 on:
   push:
     branches: [main]
+    paths: [docs/**, .github/workflows/docs.yml]
   pull_request:
+    paths: [docs/**, .github/workflows/docs.yml]
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,19 +13,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      # Checks the pages and links, then builds the site for https://dbrrt.github.io/seki/
+      - id: docs
+        uses: dbrrt/openmint@v0.1.1
         with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: docs/package-lock.json
-      - run: npm ci
-        working-directory: docs
-      - run: npm run build
-        working-directory: docs
+          directory: docs
+          checks: |
+            validate
+            broken-links --check-anchors
+          out: site
+          base-path: /seki
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'
         with:
-          path: docs/site
+          path: ${{ steps.docs.outputs.out }}
   deploy:
     if: github.ref == 'refs/heads/main'
     needs: build

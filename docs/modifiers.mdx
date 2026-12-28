@@ -1,0 +1,65 @@
+---
+title: Optional and default values
+sidebarTitle: Optional and defaults
+description: Accept missing values, or fill them in.
+icon: circle-dashed
+---
+
+Every schema has these methods. Each one returns a new schema.
+
+| Method | Effect |
+| --- | --- |
+| `optional()` | Also accepts `undefined`, or a missing key |
+| `nullable()` | Also accepts `null` |
+| `nullish()` | Also accepts both |
+| `default(value)` | Returns `value` when the input is `undefined` |
+| `prefault(value)` | Parses `value` when the input is `undefined` |
+| `catch(value)` | Returns `value` when the input is invalid |
+| `readonly()` | Freezes the output |
+| `brand<"Name">()` | Marks the type as distinct. No effect at runtime |
+
+`s.optional(schema)` and `s.nullable(schema)` do the same as the methods.
+
+## Defaults
+
+```ts
+s.string().default("none").parse(undefined); // => "none"
+```
+
+A default is returned as it is. A prefault goes through the schema like any other input:
+
+```ts
+const Name = s.string().trim();
+
+Name.default(" Ada ").parse(undefined); // => " Ada "
+Name.prefault(" Ada ").parse(undefined); // => "Ada"
+```
+
+To compute the value for each parse, pass a function: `s.date().default(() => new Date())`.
+
+## Fall back on invalid input
+
+```ts
+const PageSize = s.int().max(100).catch(20);
+
+PageSize.parse("a lot"); // => 20
+```
+
+## Brands
+
+TypeScript treats two types with the same structure as equal. A brand keeps them apart.
+
+```ts
+const UserId = s.string().brand<"UserId">();
+type UserId = s.Infer<typeof UserId>;
+
+const User = s.object({ id: UserId });
+
+function load(id: UserId) {
+  return id;
+}
+
+load(User.parse({ id: "u_1" }).id); // => "u_1"
+```
+
+`load("u_1")` is a type error, because a plain string is not a `UserId`.
