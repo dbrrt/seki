@@ -1,0 +1,34 @@
+---
+title: Differences from Zod
+sidebarTitle: Coming from Zod
+description: What to change when you know Zod.
+icon: arrow-left-right
+---
+
+The API is close to Zod's, but Seki is not a drop-in replacement.
+
+## Written differently
+
+| Zod | Seki |
+| --- | --- |
+| `z.infer`, `z.input` | `s.Infer`, `s.Input` |
+| `z.string().email()` | `s.email()` |
+| `z.iso.date()`, `z.iso.datetime()` | `s.isoDate()`, `s.isoDateTime()` |
+| `z.any()` | `s.unknown()` |
+| `z.string({ error: "Required" })` | `s.string("Required")` |
+| `values.map(schema.parse)` | `values.map((v) => schema.parse(v))` |
+
+Methods are not bound to their schema, which is why the last one needs a function.
+
+## Behaves differently
+
+- A value of the wrong type gets one issue. Zod can add length issues for the same value.
+- A tuple of the wrong length only reports the length.
+- A missing key whose output is `undefined` is kept when its type is not optional.
+- Intersections that cannot be merged report an `invalid_intersection` issue instead of throwing.
+- Deriving from an object that has refinements throws. [Derive first, then refine](/objects#derive-a-schema).
+- The keys of a `record` must be string schemas.
+
+## Not included
+
+JSON Schema export, codecs, template literals, files, functions, locales and registries.

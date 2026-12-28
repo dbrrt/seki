@@ -1,0 +1,30 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "name": "Seki",
+  "description": "Fast schema validation for TypeScript, with no dependencies.",
+  "theme": "linden",
+  "version": 2,
+  "colors": {
+    "primary": "#0F766E",
+    "light": "#2DD4BF"
+  },
+  "icons": { "library": "lucide" },
+  "favicon": "/favicon.svg",
+  "seo": {
+    "metatags": { "canonical": "https://dbrrt.github.io/seki" }
+  },
+  "navbar": {
+    "links": [{ "type": "github", "href": "https://github.com/dbrrt/seki" }]
+  },
+  "footer": {
+    "socials": { "github": "https://github.com/dbrrt/seki" }
+  },
+  "navigation": {
+    "groups": [
+      { "group": "Getting started", "pages": ["index", "install", "parsing"] },
+      { "group": "Schemas", "pages": ["primitives", "strings", "objects", "collections", "modifiers"] },
+      { "group": "Guides", "pages": ["refine-and-transform", "errors", "compile", "zod"] }
+    ]
+  },
+  "contextual": { "options": ["copy", "view"] }
+}

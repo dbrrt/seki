@@ -1,0 +1,81 @@
+---
+title: Objects
+description: Validate objects and derive new ones.
+icon: braces
+---
+
+```ts
+const User = s.object({
+  name: s.string(),
+  age: s.int().optional(),
+});
+
+type User = s.Infer<typeof User>; // { name: string; age?: number | undefined }
+```
+
+## Unknown keys
+
+By default, keys that are not in the schema are dropped.
+
+| Method | Unknown keys |
+| --- | --- |
+| `strip()` | Dropped. This is the default |
+| `strict()` | Rejected |
+| `loose()` | Kept, without validation |
+| `catchall(schema)` | Validated with `schema` |
+
+`s.strictObject(shape)` and `s.looseObject(shape)` are shortcuts.
+
+```ts
+const shape = { name: s.string() };
+const input = { name: "Ada", admin: true };
+
+s.object(shape).parse(input); // => { name: "Ada" }
+s.looseObject(shape).parse(input); // => { name: "Ada", admin: true }
+s.strictObject(shape).safeParse(input).success; // => false
+```
+
+## Derive a schema
+
+Each method returns a new schema and leaves the original as it is.
+
+```ts
+const User = s.object({
+  id: s.int(),
+  name: s.string(),
+  email: s.email(),
+});
+
+const Admin = User.extend({ level: s.int() });
+const Login = User.pick({ email: true });
+const NewUser = User.omit({ id: true });
+const UserUpdate = User.partial();
+const Renamed = User.partial({ email: true });
+const Complete = UserUpdate.required();
+
+NewUser.keyof().options; // => ["name", "email"]
+```
+
+<Note>
+  These methods throw on an object that has refinements, because a refinement may depend on a key that changes. Derive first, then call `refine`.
+</Note>
+
+`shape` holds the schema of each key: `User.shape.email`.
+
+## Recursive objects
+
+Use `s.lazy` to refer to a schema inside itself. TypeScript cannot infer a recursive type, so write it out.
+
+```ts
+interface Category {
+  name: string;
+  children: Category[];
+}
+
+const Category: s.Schema<Category, Category> = s.object({
+  name: s.string(),
+  children: s.array(s.lazy(() => Category)),
+});
+
+Category.parse({ name: "Books", children: [{ name: "Poetry", children: [] }] });
+```

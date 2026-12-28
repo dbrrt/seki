@@ -1,0 +1,91 @@
+---
+title: Collections and unions
+description: Arrays, tuples, records, maps, sets and unions.
+icon: layers
+---
+
+## Arrays
+
+```ts
+const Tags = s.array(s.string()).min(1).max(5);
+
+Tags.parse(["new"]); // => ["new"]
+```
+
+`schema.array()` is the same as `s.array(schema)`.
+
+## Tuples
+
+```ts
+const Point = s.tuple([s.number(), s.number()]);
+const Command = s.tuple([s.string()]).rest(s.number());
+
+Point.parse([1, 2]); // => [1, 2]
+Command.parse(["move", 10, 20]); // => ["move", 10, 20]
+```
+
+## Records
+
+A record takes a schema for its keys and one for its values.
+
+```ts
+const Scores = s.record(s.string(), s.number());
+
+Scores.parse({ ada: 10, alan: 9 }); // => { ada: 10, alan: 9 }
+```
+
+When the keys are an enum or a literal, every key is required. `s.partialRecord` lets them be missing.
+
+```ts
+const Day = s.enum(["sat", "sun"]);
+
+s.record(Day, s.boolean()).safeParse({ sat: true }).success; // => false
+s.partialRecord(Day, s.boolean()).parse({ sat: true }); // => { sat: true }
+```
+
+## Maps and sets
+
+Both have `min` and `max` for their size.
+
+```ts
+const Stock = s.map(s.string(), s.int());
+const Ids = s.set(s.uuid()).max(100);
+
+Stock.parse(new Map([["apple", 3]])).get("apple"); // => 3
+```
+
+## Unions
+
+A union tries its options in order and returns the first match. `a.or(b)` is the same as `s.union([a, b])`.
+
+```ts
+const Id = s.union([s.string(), s.int()]);
+
+Id.parse(7); // => 7
+```
+
+## Discriminated unions
+
+When every option is an object with a literal or an enum at the same key, name that key. Seki then checks one option only, which is faster and gives clearer errors.
+
+```ts
+const Shape = s.discriminatedUnion("kind", [
+  s.object({ kind: s.literal("circle"), radius: s.number() }),
+  s.object({ kind: s.literal("square"), size: s.number() }),
+]);
+
+Shape.parse({ kind: "circle", radius: 2 }); // => { kind: "circle", radius: 2 }
+```
+
+## Intersections
+
+The input must match both schemas, and their outputs are merged. `a.and(b)` is the same as `s.intersection(a, b)`.
+
+```ts
+const Named = s.object({ name: s.string() });
+const Aged = s.object({ age: s.int() });
+
+Named.and(Aged).parse({ name: "Ada", age: 36 }); // => { name: "Ada", age: 36 }
+```
+
+To add keys to an object, [`extend`](/objects#derive-a-schema) is simpler.

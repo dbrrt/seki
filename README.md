@@ -105,10 +105,9 @@ npm run check   # types, lint, tests
 npm run bench
 ```
 
-The [API reference](https://dbrrt.github.io/seki/) is generated from `src/` and deployed on every push to `main`.
-To build it locally into `docs/site`:
+The [documentation](https://dbrrt.github.io/seki/) is in `docs/` and is built with [OpenMint](https://github.com/dbrrt/openmint).
+Pushes to `main` publish it. To preview it on <http://localhost:3000>:
 
 ```sh
-npm --prefix docs ci
-npm --prefix docs run build
+omint dev docs
 ```

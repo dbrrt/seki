@@ -1,0 +1,99 @@
+---
+title: Primitives
+description: Numbers, booleans, dates, literals and enums.
+icon: binary
+---
+
+| Schema | Accepts |
+| --- | --- |
+| `s.string()` | Strings. See [Strings](/strings) |
+| `s.number()` | Finite numbers, so not `NaN` or `Infinity` |
+| `s.int()` | Safe integers |
+| `s.bigint()` | Bigints |
+| `s.boolean()` | `true` and `false` |
+| `s.date()` | Valid `Date` objects |
+| `s.symbol()` | Symbols |
+| `s.null()` | `null` |
+| `s.undefined()`, `s.void()` | `undefined` |
+| `s.nan()` | `NaN` |
+| `s.unknown()` | Anything |
+| `s.never()` | Nothing |
+| `s.instanceof(Class)` | Instances of a class |
+
+Most of them take a [custom message](/errors#custom-messages): `s.number("Enter a number")`.
+
+## Numbers and bigints
+
+| Method | Accepts |
+| --- | --- |
+| `min(n)`, `max(n)` | At least, or at most, `n` |
+| `gt(n)`, `lt(n)` | More, or less, than `n` |
+| `positive()`, `negative()` | More, or less, than 0 |
+| `nonnegative()`, `nonpositive()` | At least, or at most, 0 |
+| `multipleOf(n)` | Multiples of `n` |
+| `int()` | Safe integers. Numbers only |
+
+```ts
+const Price = s.number().nonnegative().multipleOf(0.01);
+
+Price.parse(19.99); // => 19.99
+```
+
+Bigint schemas take bigint limits: `s.bigint().min(10n)`.
+
+## Dates
+
+`min` and `max` take a `Date`. To validate a date in a string, use the [ISO formats](/strings#dates-and-times).
+
+```ts
+const Recent = s.date().min(new Date("2020-01-01"));
+```
+
+## Literals
+
+```ts
+const Yes = s.literal("yes");
+const Status = s.literal([200, 201, 204]);
+
+Status.parse(201); // => 201
+```
+
+## Enums
+
+Pass a list of strings, an object, or a TypeScript enum.
+
+```ts
+const Role = s.enum(["admin", "editor", "viewer"]);
+
+Role.options; // => ["admin", "editor", "viewer"]
+Role.enum.admin; // => "admin"
+
+const Staff = Role.exclude(["viewer"]);
+const Reader = Role.extract(["viewer"]);
+
+Staff.options; // => ["admin", "editor"]
+```
+
+## Coercion
+
+The schemas in `s.coerce` convert the input before they validate it, with `String`, `Number`, `Boolean`, `BigInt` or `new Date`.
+
+```ts
+s.coerce.number().parse("42"); // => 42
+s.coerce.string().parse(42); // => "42"
+s.coerce.date().parse("2026-01-31").getUTCFullYear(); // => 2026
+```
+
+<Warning>
+  `s.coerce.boolean()` follows JavaScript, so every string except the empty one is `true`. That includes `"false"`.
+</Warning>
+
+## Your own type
+
+`s.custom` accepts the values for which a function returns a truthy value.
+
+```ts
+const Pixels = s.custom<`${number}px`>((v) => typeof v === "string" && /^\d+px$/.test(v));
+
+Pixels.parse("12px"); // => "12px"
+```
