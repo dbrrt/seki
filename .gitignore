@@ -2,3 +2,5 @@
 /node_modules/
 /dist/
 *.tsbuildinfo
+/docs/node_modules/
+/docs/site/

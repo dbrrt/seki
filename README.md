@@ -104,3 +104,11 @@ npm install
 npm run check   # types, lint, tests
 npm run bench
 ```
+
+The [API reference](https://dbrrt.github.io/seki/) is generated from `src/` and deployed on every push to `main`.
+To build it locally into `docs/site`:
+
+```sh
+npm --prefix docs ci
+npm --prefix docs run build
+```
